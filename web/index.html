@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Văn phòng ảo</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <main id="login" hidden>
+    <form id="login-form">
+      <div class="logo big">VP</div>
+      <h1>Văn phòng ảo</h1>
+      <p class="muted">Giao việc một lần, cả văn phòng AI lo phần còn lại.</p>
+      <p id="login-hint"></p>
+      <label>Tên đăng nhập <input name="user" value="admin" autocomplete="username" required></label>
+      <label>Mật khẩu <input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="primary">Đăng nhập</button>
+      <p class="error" id="login-error"></p>
+    </form>
+  </main>
+
+  <div id="office" hidden>
+    <header>
+      <div class="brand"><span class="logo">VP</span><strong>Văn phòng ảo</strong></div>
+      <nav>
+        <button data-panel="results">Kết quả</button>
+        <button data-panel="schedules">Lịch đăng</button>
+        <button data-panel="brand">Thương hiệu</button>
+        <button data-panel="connections">Kết nối</button>
+      </nav>
+      <span id="cost" class="chip"></span>
+      <button id="theme" class="ghost" title="Đổi giao diện sáng/tối">Sáng / Tối</button>
+      <button id="fullscreen" class="ghost">Toàn màn hình</button>
+      <button id="stop" class="danger">Dừng đăng tất cả</button>
+      <button id="logout" class="ghost">Thoát</button>
+    </header>
+
+    <section id="scene" aria-label="Văn phòng"></section>
+    <aside id="side">
+      <section id="report"></section>
+    <div id="composer">
+      <div id="hints">
+        <button type="button">Viết về cách chọn camera cho cửa hàng nhỏ, đăng web và Facebook</button>
+        <button type="button">Mỗi ngày 8 giờ sáng viết một bài, đăng web và Facebook</button>
+        <button type="button">Làm video 45 giây giới thiệu dịch vụ</button>
+      </div>
+      <form id="chat">
+        <textarea name="text" rows="2" placeholder="Giao việc cho AI chính…" required></textarea>
+        <button class="primary">Gửi</button>
+      </form>
+    </div>
+    </aside>
+
+    <div id="overlay" hidden>
+      <div class="sheet">
+        <div class="sheet-head"><h2 id="sheet-title"></h2><button id="close" class="ghost">Đóng</button></div>
+        <div id="sheet-body"></div>
+      </div>
+    </div>
+    <div id="toast" hidden></div>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
