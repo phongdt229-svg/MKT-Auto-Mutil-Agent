@@ -132,39 +132,58 @@ const LOOK = {  // áo, tóc, da, màu sàn
   publish: ["#ef4444", "#92400e", "#eab08a", "#fecaca"],
 };
 
-const SPOTS = { director: [500, 160], research: [175, 390], content: [500, 390], video: [825, 390],
-  check: [337, 620], publish: [663, 620] };
+const SPOTS = { director: [500, 165], research: [172, 418], content: [500, 418], video: [828, 418],
+  check: [336, 672], publish: [664, 672] };
+const HAIRS = ["#2b2d42", "#7c3f1d", "#111827", "#b45309"];
+const SKINS = ["#f2c29b", "#d99a6c", "#f6cfa8", "#eab08a"];
+
+// Một chỗ ngồi: ghế, người, bàn; thu nhỏ rồi đặt vào vị trí trên sàn
+function seat(x, y, scale, shirt, hair, skin, delay) {
+  const nhanVien = person(0, -24, shirt, hair, skin);
+  nhanVien.style.animationDelay = `${delay}s`;
+  return svg("g", { transform: `translate(${iso(x, y).join(" ")}) scale(${scale})` },
+    box(-14, -42, 0, 28, 24, 20, "#64748b"), box(-14, -46, 20, 28, 5, 30, "#475569"), nhanVien, desk());
+}
+
+// Phòng ban có ba nhân viên (góc sau để đồ nghề), AI chính ngồi một mình
+function staff(key) {
+  const [shirt, hair, skin] = LOOK[key];
+  if (key === "director") return seat(10, 10, 1, shirt, hair, skin, 0);
+  return [[-42, 40], [42, -40], [42, 42]].map(([x, y], i) => seat(x, y, 0.66,
+    [shirt, shade(shirt, 0.78), shirt][i], HAIRS[(HAIRS.indexOf(hair) + i + 4) % 4],
+    SKINS[(SKINS.indexOf(skin) + i) % 4], i * 0.23));
+}
 const PATHS = [["director", "research"], ["research", "content"], ["content", "video"],
   ["video", "check"], ["check", "publish"]];
 const stations = {};
 
 function station(key, title, onclick) {
-  const [shirt, hair, skin, floor] = LOOK[key];
+  const floor = LOOK[key][3];
   const [cx, cy] = SPOTS[key];
-  const name = svg("text", { x: 0, y: 99, class: "name" });
+  const name = svg("text", { x: 0, y: 113, class: "name" });
   name.textContent = title;
-  const line = svg("text", { x: 0, y: 117, class: "line" });
+  const line = svg("text", { x: 0, y: 131, class: "line" });
   const tip = svg("title");
-  const badge = svg("g", { class: "badge", transform: "translate(64 -78)" },
+  const badge = svg("g", { class: "badge", transform: "translate(92 -82)" },
     svg("circle", { r: 20 }), svg("path", { d: ICONS[key], transform: "translate(-12 -12)" }));
-  const bubble = svg("g", { class: "bubble", transform: "translate(-56 -72)" },
+  const bubble = svg("g", { class: "bubble", transform: "translate(-80 -80)" },
     svg("rect", { x: -26, y: -14, width: 52, height: 26, rx: 13 }),
     [-11, 0, 11].map((x) => svg("circle", { cx: x, cy: -1, r: 3.5 })));
   const node = svg("g", { class: "station", tabindex: 0, role: "button", transform: `translate(${cx} ${cy})` },
     tip,
     svg("g", { class: "lift" },
-      box(-78, -78, -16, 156, 156, 16, floor),
-      face([[-62, -62, 0.5], [62, -62, 0.5], [62, 62, 0.5], [-62, 62, 0.5]], shade(floor, 0.95)),
-      PROPS[key](), box(-14, -42, 0, 28, 24, 20, "#64748b"), box(-14, -46, 20, 28, 5, 30, "#475569"),
-      person(0, -24, shirt, hair, skin), desk(), badge, bubble),
-    svg("rect", { class: "label", x: -108, y: 82, width: 216, height: 44, rx: 12 }), name, line);
+      box(-90, -90, -16, 180, 180, 16, floor),
+      face([[-78, -78, 0.5], [78, -78, 0.5], [78, 78, 0.5], [-78, 78, 0.5]], shade(floor, 0.95)),
+      svg("g", { transform: `translate(${iso(-10, -10).join(" ")})` }, PROPS[key]()),
+      staff(key), badge, bubble),
+    svg("rect", { class: "label", x: -112, y: 96, width: 224, height: 44, rx: 12 }), name, line);
   node.onclick = onclick;
   node.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onclick(); } };
   return { node, line, tip, title };
 }
 
 function buildScene() {
-  const root = svg("svg", { viewBox: "0 0 1000 752", preserveAspectRatio: "xMidYMid meet" });
+  const root = svg("svg", { viewBox: "0 0 1000 820", preserveAspectRatio: "xMidYMid meet" });
   const flows = svg("g");
   for (const [from, to] of PATHS) {
     const [a, b] = SPOTS[from], [c, d] = SPOTS[to];
